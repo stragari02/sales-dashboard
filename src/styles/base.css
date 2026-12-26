@@ -1,0 +1,83 @@
+/*
+ * Formularios, listas y mensajes. El armazón y los colores están en panel.css.
+ *
+ * Las medidas de "pantalla angosta" se toman del ancho del contenido, no de la ventana: así
+ * todo se acomoda también cuando el detalle de un pedido está abierto al costado.
+ */
+@layer reset, tokens, base, layout, components, sections, themes, overrides;
+
+@import "./panel.css";
+
+@layer components {
+  /* ------------------------------------------------------------- Raíz */
+  :where(.db-live, .db-visually-hidden) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :where(.db-skip) {
+    position: absolute;
+    inset-block-start: var(--ui-space-2);
+    inset-inline-start: var(--ui-space-2);
+    z-index: var(--ui-z-toast);
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-primary);
+    color: var(--ui-color-primary-contrast);
+    translate: 0 -200%;
+  }
+  :where(.db-skip:focus-visible) {
+    translate: 0 0;
+  }
+
+  :where(.db-select) {
+    appearance: auto;
+  }
+
+  /* -------------------------------------------------------- Formularios */
+  :where(.db-span-all) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =================================================================
+ * Mensajes de lista vacía.
+ * ================================================================= */
+@layer components {
+  /* -------------------------------------------------- Vacío y cargando */
+  :where(.db-empty-state) {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-8) var(--ui-space-4);
+    text-align: center;
+  }
+  :where(.db-empty-state) :where(h2, p) {
+    margin: 0;
+    max-inline-size: 32rem;
+  }
+  :where(.db-empty-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ui-space-2);
+  }
+
+  :where(.db-task-form) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--ui-space-3);
+    align-items: start;
+  }
+  :where(.db-dialog-form) {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+}

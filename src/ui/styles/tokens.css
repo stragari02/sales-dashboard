@@ -1,0 +1,214 @@
+/*
+ * Valores base del diseño: espacios, tamaños de letra, colores, bordes, sombras y movimiento.
+ * Todos empiezan con --ui-. Los temas cambian estos valores; los componentes solo los usan.
+ *
+ * Tres grupos:
+ *  1. Generales: espacios, tamaños de letra, redondeos y velocidades. Son iguales en todos los temas.
+ *  2. Del tema: colores, letras y sombras. Cada tema pone los suyos.
+ *  3. Modo y movimiento: claro u oscuro, y cuánto se mueve la página.
+ */
+@layer reset, tokens, base, layout, components, sections, themes, overrides;
+
+@layer tokens {
+  /* 1. Globales ---------------------------------------------------------- */
+  :where(:root) {
+    --ui-space-0: 0;
+    --ui-space-1: 0.25rem;
+    --ui-space-2: 0.5rem;
+    --ui-space-3: 0.75rem;
+    --ui-space-4: 1rem;
+    --ui-space-5: 1.5rem;
+    --ui-space-6: 2rem;
+    --ui-space-7: 3rem;
+    --ui-space-8: 4rem;
+    --ui-space-9: 6rem;
+    --ui-space-10: 8rem;
+    --ui-section-y: clamp(4rem, 8vw, 8rem);
+    /* Deja libre la zona de la cámara del teléfono en horizontal */
+    --ui-container-x: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    /* Alto de la barra de menú; otras partes lo usan para no quedar tapadas. */
+    --ui-navbar-height: 3.5rem;
+    --ui-container-max: 80rem;
+    --ui-container-narrow: 48rem;
+    --ui-container-wide: 96rem;
+    --ui-measure: 65ch;
+
+    --ui-radius-none: 0;
+    --ui-radius-xs: 4px;
+    --ui-radius-sm: 8px;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 20px;
+    --ui-radius-xl: 28px;
+    --ui-radius-pill: 999px;
+
+    /* Tamaños de letra que crecen un poco en pantallas grandes */
+    --ui-text-xs: 0.75rem;
+    --ui-text-sm: 0.875rem;
+    --ui-text-base: 1rem;
+    --ui-text-lg: 1.125rem;
+    --ui-text-xl: 1.375rem;
+    --ui-text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    --ui-text-3xl: clamp(2rem, 1.5rem + 2vw, 3rem);
+    --ui-text-4xl: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem);
+    --ui-text-display: clamp(3rem, 1.5rem + 6vw, 7.5rem);
+    --ui-leading-tight: 1.05;
+    --ui-leading-snug: 1.25;
+    --ui-leading-normal: 1.55;
+    --ui-tracking-display: -0.03em;
+    --ui-tracking-heading: -0.015em;
+    --ui-tracking-body: 0;
+    --ui-tracking-caps: 0.12em;
+    --ui-weight-regular: 400;
+    --ui-weight-medium: 500;
+    --ui-weight-semibold: 600;
+    --ui-weight-bold: 700;
+    --ui-weight-black: 800;
+
+    /* Movimiento: velocidades y curvas */
+    --ui-duration-instant: 80ms;
+    --ui-duration-fast: 160ms;
+    --ui-duration-base: 240ms;
+    --ui-duration-slow: 400ms;
+    --ui-duration-slower: 700ms;
+    --ui-duration-cinematic: 1200ms;
+    --ui-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ui-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+    --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ui-ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ui-ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ui-stagger: 60ms;
+    /* Cuánto se desplazan las cosas (cambia según el nivel de movimiento) */
+    --ui-hover-lift: -2px;
+    --ui-reveal-distance: 1.5rem;
+    --ui-reveal-opacity: 0;
+    /* Producto que se desarma: cuánto se separan las piezas y cuánto dura */
+    --ui-explode-amount: 1;
+    --ui-scene-length: 1;
+
+    --ui-z-base: 0;
+    --ui-z-raised: 10;
+    --ui-z-sticky: 100;
+    --ui-z-overlay: 400;
+    --ui-z-modal: 500;
+    --ui-z-toast: 600;
+
+    color-scheme: light dark;
+  }
+  @media (width >= 48rem) {
+    :where(:root) {
+      --ui-navbar-height: 4rem;
+    }
+  }
+
+  /* 2. Del tema (valores neutros; cada tema pone los suyos) --------------- */
+  :where(:root, [data-theme]) {
+    --ui-font-display: ui-sans-serif, system-ui, sans-serif;
+    --ui-font-body: ui-sans-serif, system-ui, sans-serif;
+    --ui-font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+
+    --ui-color-bg: light-dark(#fafafb, #0e0f12);
+    --ui-color-bg-elevated: light-dark(#ffffff, #16181d);
+    --ui-color-surface: light-dark(#ffffff, #1b1e24);
+    --ui-color-border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --ui-color-text: light-dark(#111318, #f3f4f6);
+    --ui-color-text-muted: light-dark(#4b5160, #a1a7b3);
+    --ui-color-primary: light-dark(#2f5bea, #7aa2ff);
+    --ui-color-primary-contrast: light-dark(#ffffff, #0a1020);
+    --ui-color-accent: light-dark(#b4237a, #ff7ac6);
+    --ui-color-success: light-dark(#157a46, #4ade80);
+    --ui-color-warning: light-dark(#a16207, #fbbf24);
+    --ui-color-danger: light-dark(#c0262d, #f87171);
+
+    /* Calculados a partir de los colores */
+    --ui-color-primary-soft: color-mix(in oklab, var(--ui-color-primary) 14%, transparent);
+    --ui-color-accent-soft: color-mix(in oklab, var(--ui-color-accent) 14%, transparent);
+    --ui-grid-line: color-mix(in oklab, var(--ui-color-primary) 14%, transparent);
+
+    --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+    --ui-shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+    --ui-shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.5);
+    --ui-shadow-inner-glow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --ui-glow-primary: 0 0 24px color-mix(in oklab, var(--ui-color-primary) 40%, transparent);
+    --ui-glow-accent: 0 0 24px color-mix(in oklab, var(--ui-color-accent) 40%, transparent);
+
+    /* Efectos. Por defecto apagados; cada tema decide cuáles usa.
+       --ui-glow-color: resplandor detrás de la portada.
+       --ui-edge-gradient: borde de color degradado en las tarjetas.
+       --ui-spotlight-color: brillo que sigue al mouse en las tarjetas.
+       --ui-highlight-*: cómo se ve la palabra destacada de los títulos. */
+    --ui-glow-color: color-mix(in oklab, var(--ui-color-primary) 35%, transparent);
+    --ui-glow-size: min(70vw, 48rem);
+    --ui-edge-gradient: none;
+    --ui-spotlight-color: transparent;
+    --ui-spotlight-size: 22rem;
+    --ui-highlight-color: var(--ui-color-primary);
+    --ui-highlight-bg: none;
+    --ui-highlight-clip: border-box;
+    --ui-highlight-font: var(--ui-heading-font);
+    --ui-highlight-style: normal;
+    --ui-highlight-weight: var(--ui-heading-weight);
+    --ui-highlight-transform: var(--ui-heading-transform);
+
+    --ui-gradient-hero: radial-gradient(60% 50% at 50% 0%, var(--ui-color-primary-soft), transparent 70%);
+    /* Fondos completos para secciones: --ui-hero-bg (con degradado) y --ui-pattern-bg (con dibujo). */
+    --ui-pattern-bg: var(--ui-color-bg);
+    --ui-hero-bg: var(--ui-gradient-hero), var(--ui-color-bg);
+
+    /* Personalidad: letras, mayúsculas, formas (cada tema pone la suya) */
+    --ui-radius-control: var(--ui-radius-md);
+    --ui-radius-surface: var(--ui-radius-lg);
+    --ui-corner-shape: round;
+    --ui-border-width: 1px;
+    --ui-surface-blur: 0px;
+    --ui-glass-blur: 18px;
+    --ui-glass-saturate: 160%;
+    --ui-emphasis-shadow: var(--ui-shadow-md);
+    --ui-heading-font: var(--ui-font-display);
+    --ui-heading-weight: var(--ui-weight-bold);
+    --ui-heading-transform: none;
+    --ui-eyebrow-font: var(--ui-font-body);
+    --ui-eyebrow-color: var(--ui-color-primary);
+
+    --ui-focus-ring-color: var(--ui-color-primary);
+    --ui-focus-ring-width: 2px;
+    --ui-focus-ring-offset: 2px;
+  }
+
+  /* 3. Modo claro u oscuro ------------------------------------------------- */
+  :where([data-mode="system"]) { color-scheme: light dark; }
+  :where([data-mode="light"]) { color-scheme: light; }
+  :where([data-mode="dark"]) { color-scheme: dark; }
+
+  /* 3. Movimiento ---------------------------------------------------------- */
+  :where([data-motion="full"]) {
+    --ui-hover-lift: -2px;
+    --ui-reveal-distance: 1.5rem;
+    --ui-reveal-opacity: 0;
+    --ui-explode-amount: 1;
+    --ui-scene-length: 1;
+  }
+  :where([data-motion="lite"]) {
+    --ui-hover-lift: -1px;
+    --ui-reveal-distance: 0.5rem;
+    --ui-reveal-opacity: 0;
+    --ui-explode-amount: 0.55;
+    --ui-scene-length: 0.6;
+  }
+  :where([data-motion="static"]) {
+    --ui-hover-lift: 0px;
+    --ui-reveal-distance: 0px;
+    --ui-reveal-opacity: 1;
+    --ui-explode-amount: 0;
+    --ui-scene-length: 0;
+  }
+  /* Si la persona pidió menos movimiento en su teléfono o computadora, eso siempre se respeta. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(:root, [data-motion]) {
+      --ui-hover-lift: 0px;
+      --ui-reveal-distance: 0px;
+      --ui-reveal-opacity: 1;
+      --ui-explode-amount: 0;
+      --ui-scene-length: 0;
+    }
+  }
+}

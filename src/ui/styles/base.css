@@ -1,0 +1,108 @@
+@layer base {
+  /* Cualquier parte con su propio tema pinta su fondo y su texto,
+     así se pueden mostrar varios temas en la misma página (/themes). */
+  :where(:root, [data-theme]) {
+    background-color: var(--ui-color-bg);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-body);
+    font-size: var(--ui-text-base);
+    line-height: var(--ui-leading-normal);
+    letter-spacing: var(--ui-tracking-body);
+    accent-color: var(--ui-color-primary);
+  }
+
+  :where(html) {
+    /* Al saltar a una sección, el título no queda tapado por la barra de menú */
+    scroll-padding-block-start: calc(var(--ui-navbar-height, 4rem) + var(--ui-space-4));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html:not([data-motion="static"])) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :where(body) {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a) {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  :where(a:not([class])) {
+    color: var(--ui-color-primary);
+  }
+
+  /* Siempre se ve dónde está el foco al navegar con teclado */
+  :where(:focus-visible) {
+    outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color);
+    outline-offset: var(--ui-focus-ring-offset);
+  }
+
+  ::selection {
+    background-color: var(--ui-color-primary);
+    color: var(--ui-color-primary-contrast);
+  }
+
+  /* Ayudas para lectores de pantalla y teclado */
+  :where(.ui-visually-hidden) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :where(.ui-skip-link) {
+    position: absolute;
+    inset-inline-start: var(--ui-space-4);
+    inset-block-start: var(--ui-space-4);
+    z-index: var(--ui-z-toast);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-primary);
+    color: var(--ui-color-primary-contrast);
+    font-weight: var(--ui-weight-semibold);
+    translate: 0 -200%;
+  }
+
+  :where(.ui-skip-link:focus-visible) {
+    translate: 0 0;
+  }
+
+  /* Las secciones aparecen suavemente al llegar a ellas.
+     Si el movimiento está apagado, simplemente se ven, sin animación. */
+  @keyframes ui-reveal {
+    from {
+      opacity: var(--ui-reveal-opacity);
+      translate: 0 var(--ui-reveal-distance);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      :where([data-reveal]) {
+        animation: ui-reveal auto linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+      /* Los elementos de una lista aparecen uno tras otro, como en cascada. */
+      :where([data-reveal]) :where(.ui-grid, .ui-steps-list, .ui-stagger) > :where(*) {
+        --_i: 0;
+        animation: ui-reveal auto linear backwards;
+        animation-timeline: view();
+        animation-range: entry calc(var(--_i) * var(--ui-stagger-range, 8%)) entry calc(55% + var(--_i) * var(--ui-stagger-range, 8%));
+      }
+      :where([data-reveal]) :where(.ui-grid, .ui-steps-list, .ui-stagger) > :where(:nth-child(2)) { --_i: 1; }
+      :where([data-reveal]) :where(.ui-grid, .ui-steps-list, .ui-stagger) > :where(:nth-child(3)) { --_i: 2; }
+      :where([data-reveal]) :where(.ui-grid, .ui-steps-list, .ui-stagger) > :where(:nth-child(4)) { --_i: 3; }
+      :where([data-reveal]) :where(.ui-grid, .ui-steps-list, .ui-stagger) > :where(:nth-child(n + 5)) { --_i: 4; }
+    }
+  }
+}

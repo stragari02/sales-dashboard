@@ -1,0 +1,5 @@
+[
+  { "code": "BUDS", "name": "Pulse Buds", "price": 49, "stock": 14, "stockFull": 30 },
+  { "code": "PRO", "name": "Pulse Buds Pro", "price": 79, "stock": 3, "stockFull": 20 },
+  { "code": "BASS", "name": "Pulse Bass Speaker", "price": 39, "stock": 22, "stockFull": 30 }
+]

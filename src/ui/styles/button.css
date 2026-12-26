@@ -1,0 +1,125 @@
+/*
+ * Botones.
+ * Se pueden ajustar desde un tema o una sección: --ui-button-bg (fondo), --ui-button-fg (texto),
+ * --ui-button-border-color, --ui-button-radius, --ui-button-shadow, --ui-button-pad-block,
+ * --ui-button-pad-inline y --ui-button-font.
+ */
+@layer components {
+  :where(.ui-button) {
+    --_button-bg: var(--ui-color-primary);
+    --_button-fg: var(--ui-color-primary-contrast);
+    --_button-border-color: transparent;
+    --_button-shadow: var(--ui-emphasis-shadow);
+    --_button-radius: var(--ui-radius-control);
+    --_button-pad-block: 0.7em;
+    --_button-pad-inline: 1.4em;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-block-size: 2.75rem; /* fácil de tocar con el dedo */
+    padding-block: var(--ui-button-pad-block, var(--_button-pad-block));
+    padding-inline: var(--ui-button-pad-inline, var(--_button-pad-inline));
+    border: var(--ui-border-width) solid var(--ui-button-border-color, var(--_button-border-color));
+    border-radius: var(--ui-button-radius, var(--_button-radius));
+    corner-shape: var(--ui-corner-shape);
+    background-color: var(--ui-button-bg, var(--_button-bg));
+    color: var(--ui-button-fg, var(--_button-fg));
+    box-shadow: var(--ui-button-shadow, var(--_button-shadow));
+    font-family: var(--ui-button-font, inherit);
+    font-size: var(--ui-text-base);
+    font-weight: var(--ui-weight-semibold);
+    line-height: var(--ui-leading-snug);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      color var(--ui-duration-fast) var(--ui-ease-standard),
+      border-color var(--ui-duration-fast) var(--ui-ease-standard),
+      box-shadow var(--ui-duration-fast) var(--ui-ease-standard),
+      translate var(--ui-duration-fast) var(--ui-ease-standard);
+  }
+
+  :where(.ui-button-icon) {
+    display: inline-flex;
+    flex: none;
+  }
+
+  /* Al pasar el mouse: se aclara un poco y se levanta */
+  @media (hover: hover) {
+    :where(.ui-button:hover:not(:disabled, [aria-disabled="true"])) {
+      background-image: linear-gradient(color-mix(in oklab, currentColor 12%, transparent) 0 0);
+      translate: 0 var(--ui-hover-lift);
+    }
+  }
+  :where(.ui-button:active:not(:disabled, [aria-disabled="true"])) {
+    translate: 0 0;
+  }
+  :where(.ui-button:disabled, .ui-button[aria-disabled="true"]) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  :where(.ui-button[aria-busy="true"]) {
+    cursor: progress;
+  }
+
+  /* Variantes */
+  :where(.ui-button[data-variant="secondary"]) {
+    --_button-bg: var(--ui-color-bg-elevated);
+    --_button-fg: var(--ui-color-text);
+    --_button-border-color: var(--ui-color-border);
+    --_button-shadow: none;
+  }
+  :where(.ui-button[data-variant="outline"]) {
+    --_button-bg: transparent;
+    --_button-fg: var(--ui-color-text);
+    --_button-border-color: var(--ui-color-primary);
+    --_button-shadow: none;
+  }
+  :where(.ui-button[data-variant="ghost"]) {
+    --_button-bg: transparent;
+    --_button-fg: var(--ui-color-text);
+    --_button-shadow: none;
+  }
+  :where(.ui-button[data-variant="glow"]) {
+    --_button-shadow: var(--ui-glow-primary);
+  }
+  :where(.ui-button[data-variant="glass"]) {
+    --_button-bg: var(--ui-color-surface);
+    --_button-fg: var(--ui-color-text);
+    --_button-border-color: var(--ui-color-border);
+    --_button-shadow: var(--ui-shadow-inner-glow);
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+  :where(.ui-button[data-variant="link"]) {
+    --_button-bg: transparent;
+    --_button-fg: var(--ui-color-primary);
+    --_button-shadow: none;
+    --_button-pad-block: 0;
+    --_button-pad-inline: 0;
+    min-block-size: auto;
+    text-decoration: underline;
+  }
+
+  /* Tamaños */
+  :where(.ui-button[data-size="sm"]) {
+    --_button-pad-block: 0.45em;
+    --_button-pad-inline: 1em;
+    font-size: var(--ui-text-sm);
+  }
+  :where(.ui-button[data-size="lg"]) {
+    --_button-pad-block: 0.85em;
+    --_button-pad-inline: 1.75em;
+    font-size: var(--ui-text-lg);
+  }
+
+  /* Forma (por defecto la elige el tema) */
+  :where(.ui-button[data-shape="pill"]) { --_button-radius: var(--ui-radius-pill); }
+  :where(.ui-button[data-shape="square"]) { --_button-radius: var(--ui-radius-none); }
+
+  :where(.ui-button[data-full]) {
+    inline-size: 100%;
+  }
+}

@@ -1,0 +1,1575 @@
+/*
+ * El panel: colores, menú, paneles de cristal, resumen, pedidos y productos.
+ *
+ * El menú va directo sobre el fondo de color; el contenido y el detalle flotan encima como
+ * vidrio. En el celular el menú pasa abajo y se desplaza la página completa.
+ * Las medidas --db-left y --db-right son los anchos del menú y del detalle.
+ */
+@layer reset, tokens, base, layout, components, sections, themes, overrides;
+
+/* =========================================================== Colores */
+@layer themes {
+  :where([data-theme="panel"]) {
+    --ui-font-display: var(--ui-typeface-geist, "Geist Variable"), ui-sans-serif, system-ui, sans-serif;
+    --ui-font-body: var(--ui-font-display);
+    --ui-font-mono: var(--ui-typeface-geist-mono, "Geist Mono"), ui-monospace, monospace;
+
+    --ui-color-bg: light-dark(#dbe9e8, #0a1216);
+    --ui-color-bg-elevated: light-dark(#f7fbfa, #142026);
+    --ui-color-surface: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.045));
+    --ui-color-border: light-dark(rgb(16 50 58 / 0.12), rgb(255 255 255 / 0.09));
+    --ui-color-text: light-dark(#10161d, #edf3f3);
+    --ui-color-text-muted: light-dark(#43525a, #a9b7bd);
+    --ui-color-primary: light-dark(#0b6a5e, #3fd4ac);
+    --ui-color-primary-contrast: light-dark(#ffffff, #04140f);
+    --ui-color-primary-soft: light-dark(#c0e4db, #1c4a42);
+    --ui-color-accent: light-dark(#1b5a73, #8fcbe4);
+    --ui-color-accent-soft: light-dark(#cbe0ea, #1f4354);
+    --ui-color-success: light-dark(#0b6a5e, #3fd4ac);
+    --ui-color-warning: light-dark(#7a4900, #f6be5b);
+    --ui-color-danger: light-dark(#a3241c, #ff9d92);
+
+    --db-panel: light-dark(rgb(255 255 255 / 0.66), rgb(17 27 33 / 0.62));
+    --db-hover: light-dark(rgb(11 106 94 / 0.08), rgb(255 255 255 / 0.065));
+    --db-shine: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12));
+    --db-glass: blur(28px) saturate(1.6);
+    --db-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    /* Un color por cada paso del pedido */
+    --db-step-payment: light-dark(#d98a1c, #f6be5b);
+    --db-step-preparing: light-dark(#7fbfb2, #256e60);
+    --db-step-shipping: light-dark(#3f9788, #31a187);
+    --db-step-delivered: var(--ui-color-primary);
+
+    --ui-shadow-md:
+      0 1px 2px light-dark(rgb(6 40 48 / 0.08), rgb(0 0 0 / 0.3)),
+      0 18px 40px -24px light-dark(rgb(6 40 48 / 0.45), rgb(0 0 0 / 0.8));
+    --ui-shadow-lg: 0 40px 90px -30px rgb(0 0 0 / 0.6);
+    --ui-emphasis-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    --ui-radius-control: 0.8rem;
+    --ui-radius-surface: 1.1rem;
+    --ui-heading-weight: 600;
+    --ui-tracking-heading: -0.015em;
+    --ui-surface-blur: 0px;
+    --ui-toast-bg: var(--ui-color-text);
+    --ui-toast-fg: var(--ui-color-bg-elevated);
+    --ui-toast-action: light-dark(#6ee7c8, #0b6a5e);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :where([data-theme="panel"]) {
+      --ui-color-surface: var(--ui-color-bg-elevated);
+      --db-panel: var(--ui-color-bg-elevated);
+      --db-glass: none;
+    }
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------- Raíz */
+  :where(.db) {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 100dvh;
+    background: var(--ui-color-bg);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Fondo de color fijo: es lo que se ve a través del cristal. */
+  :where(.db)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(38rem 30rem at 88% 4%, light-dark(#7fd6c0, #14695b), transparent 70%),
+      radial-gradient(34rem 34rem at 28% 58%, light-dark(#a9d3e2, #1d4a5e), transparent 70%),
+      radial-gradient(40rem 26rem at 78% 98%, light-dark(#8fcfc4, #12443f), transparent 70%),
+      radial-gradient(22rem 22rem at 0% 0%, light-dark(#c9e3ea, #1a3b4a), transparent 70%),
+      var(--ui-color-bg);
+  }
+  /* El panel tiene sus propios colores: el botón para probar temas del sitio no hace falta aquí. */
+  :where(.db) :where(button, a):focus-visible,
+  :where(.db-split):focus-visible {
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: 2px;
+  }
+  :where(.db) :where(kbd) {
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.35rem;
+    background: var(--db-hover);
+    color: var(--ui-color-text-muted);
+    font: 500 0.72rem / 1 var(--ui-font-body);
+  }
+  :where(.db-icon) {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.db-icon-button) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, scale 0.15s;
+  }
+  :where(.db-icon-button):hover {
+    background: var(--db-hover);
+    color: var(--ui-color-text);
+  }
+  :where(.db-icon-button):active {
+    scale: 0.95;
+  }
+  :where(.db-phone-only) {
+    display: none;
+  }
+  :where(.db-dot) {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--_step, var(--ui-color-primary));
+  }
+  :where(.db [data-step="payment"]) { --_step: var(--db-step-payment); }
+  :where(.db [data-step="preparing"]) { --_step: var(--db-step-preparing); }
+  :where(.db [data-step="shipping"]) { --_step: var(--db-step-shipping); }
+  :where(.db [data-step="delivered"]) { --_step: var(--db-step-delivered); }
+
+  /* =================================================== Estructura */
+  :where(.db-app) {
+    display: grid;
+    grid-template: minmax(0, 1fr) 2.1rem / var(--_left) minmax(0, 1fr) var(--_right);
+    block-size: 100dvh;
+    padding: 0.6rem 0.6rem 0 0;
+    overflow: clip;
+    --_left: var(--db-left, 14rem);
+    --_right: 0px;
+  }
+  :where(.db-app[data-folded]) { --_left: 4rem; }
+  :where(.db-app[data-detail]) { --_right: var(--db-right, 21rem); }
+  :where(.db-app[data-dragging]) {
+    cursor: col-resize;
+    user-select: none;
+  }
+  :where(.db-side) {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding-inline: 0.6rem;
+  }
+  :where(.db-main, .db-dock-panel) {
+    border-radius: 1.25rem;
+    background: var(--db-panel);
+    backdrop-filter: var(--db-glass);
+    box-shadow: inset 0 0 0 1px var(--db-shine), var(--ui-shadow-md);
+  }
+  :where(.db-main) {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+  }
+  :where(.db-main:focus) {
+    outline: none; /* el foco visible va al título */
+  }
+  :where(.db-screen) {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  :where(.db-top) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem 0.9rem 1.75rem;
+  }
+  :where(.db-top-title) {
+    min-inline-size: 0;
+    margin-inline-end: auto;
+  }
+  :where(.db-top-title) > :where(.ui-button) {
+    margin-inline-start: -0.8rem;
+  }
+  :where(.db-h1) {
+    margin: 0;
+    font-family: var(--ui-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  :where(.db-h1:focus) {
+    outline: none;
+  }
+  :where(.db-subtitle) {
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-date) {
+    display: inline-block;
+  }
+  :where(.db-date)::first-letter {
+    text-transform: uppercase;
+  }
+  :where(.db-add) :where(.db-icon) {
+    display: none;
+  }
+  :where(.db-body) {
+    container: view / inline-size;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-color-border) transparent;
+  }
+  :where(.db-view) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+    padding: 0.25rem 1.75rem 2rem;
+  }
+  :where(.db-narrow) {
+    max-inline-size: 44rem;
+  }
+
+  :where(.db-status) {
+    grid-column: 1 / -1;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    padding-inline: 1.1rem 0.9rem;
+    color: var(--ui-color-text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  :where(.db-status) :where(button) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-color-text);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  :where(.db-status) :where(button):hover {
+    color: var(--ui-color-primary);
+  }
+  :where(.db-status) > :where(:nth-child(4)) {
+    margin-inline-start: auto;
+  }
+
+  /* Detalle del pedido, a la derecha */
+  :where(.db-dock) {
+    position: relative;
+    overflow: clip;
+    overflow-clip-margin: 2rem;
+    visibility: hidden;
+    opacity: 0;
+  }
+  :where(.db-app[data-detail]) > :where(.db-dock) {
+    visibility: visible;
+    opacity: 1;
+  }
+  :where(.db-dock-panel) {
+    inline-size: calc(var(--db-right, 21rem) - 0.6rem);
+    block-size: 100%;
+    margin-inline-start: 0.6rem;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-color-border) transparent;
+  }
+  :where(.db-dock-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1rem 0 1.4rem;
+  }
+  :where(.db-dock-head) > :where(h2) {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  /* Divisores que se arrastran */
+  :where(.db-split) {
+    position: absolute;
+    inset-block: 0;
+    z-index: 4;
+    inline-size: 0.6rem;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  :where(.db-split[data-side="left"]) { inset-inline-end: -0.3rem; }
+  :where(.db-split[data-side="right"]) { inset-inline-start: 0; }
+  :where(.db-split):focus-visible { outline-offset: -3px; }
+  :where(.db-split)::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 4px;
+    block-size: 3rem;
+    translate: -50% -50%;
+    border-radius: 9px;
+    background: var(--ui-color-primary);
+    opacity: 0;
+    transition: opacity 0.15s 0.05s, block-size 0.25s var(--db-ease);
+  }
+  :where(.db-split:is(:hover, :focus-visible, [data-dragging]))::after { opacity: 1; }
+  :where(.db-split[data-dragging])::after { block-size: 6rem; }
+
+  /* ========================================================= Menú */
+  :where(.db-logo) {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    block-size: 3.6rem;
+    flex: none;
+    padding-inline: 0.55rem;
+    overflow: hidden;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  :where(.db-logo) :where(i) {
+    flex: none;
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #2a4d5c, #2bc79b);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  }
+  :where(.db-logo) > :where(span) { flex: 1; min-inline-size: 0; }
+  :where(.db-logo) :where(small) {
+    display: block;
+    color: var(--ui-color-text-muted);
+    font-weight: 400;
+  }
+  /* Elegir negocio: se ve como el nombre, con una flecha */
+  :where(.db-find) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.8rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    margin-block: 0.4rem 0.7rem;
+    padding: 0 0.55rem 0 0.8rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  :where(.db-find):hover {
+    background: var(--db-panel);
+    color: var(--ui-color-text);
+  }
+  :where(.db-find, .db-fold) :where(kbd) {
+    margin-inline-start: auto;
+  }
+  :where(.db-nav, .db-subnav, .db-foot, .db-more ul) {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.db-nav) {
+    position: relative;
+    isolation: isolate;
+  }
+  :where(.db-nav-item) {
+    position: static;
+  }
+  :where(.db-foot) {
+    margin-block-start: auto;
+    padding-block: 0.6rem 0;
+  }
+  :where(.db-go) {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0 0.8rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  :where(.db-go):hover {
+    background: var(--db-hover);
+    color: var(--ui-color-text);
+  }
+  :where(.db-go[aria-current="page"]):hover {
+    background: none;
+  }
+  :where(.db-go:is([aria-current="page"], [data-within])) {
+    color: var(--ui-color-text);
+    font-weight: 550;
+  }
+  :where(.db-go:is([aria-current="page"], [data-within])) :where(.db-icon) {
+    color: var(--ui-color-primary);
+  }
+  :where(.db-go) :where(b) {
+    margin-inline-start: auto;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  :where(.db-go) :where(b[data-hot]) {
+    min-inline-size: 1.35rem;
+    box-sizing: border-box;
+    padding: 0 0.4rem;
+    border-radius: 9px;
+    background: var(--db-step-payment);
+    color: #231500;
+    font-weight: 600;
+    text-align: center;
+  }
+  /* Lugar de la flecha que abre los pasos */
+  :where(.db-nav-item:has(> .db-tree)) {
+    position: relative;
+  }
+  :where(.db-nav-item:has(> .db-tree)) > :where(.db-go) {
+    padding-inline-end: 2.6rem;
+  }
+  :where(.db-tree) {
+    position: absolute;
+    inset: 0 0 auto auto;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+  }
+  :where(.db-tree):hover { background: var(--db-hover); }
+  :where(.db-tree) :where(.db-icon) {
+    inline-size: 0.95rem;
+    transition: rotate 0.2s var(--db-ease);
+  }
+  :where(.db-tree[aria-expanded="true"]) :where(.db-icon) { rotate: 90deg; }
+  :where(.db-subnav) { margin-block-start: 2px; }
+  :where(.db-subnav[hidden]) { display: none; }
+  :where(.db-subnav) :where(.db-go) {
+    min-block-size: 2.1rem;
+    padding-inline-start: 2.85rem;
+    font-size: 0.92em;
+  }
+  :where(.db-marker) {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    border-radius: 0.8rem;
+    background: var(--ui-color-primary-soft);
+    box-shadow: inset 0 1px 0 var(--db-shine), var(--ui-shadow-md);
+    pointer-events: none;
+  }
+  :where(.db-marker[hidden]) { display: none; }
+  :where(.db-tip) { display: none; }
+
+  /* Menú contraído: solo íconos, con el nombre al costado */
+  @media (width > 48rem) {
+    :where(.db-app[data-folded]) :where(.db-when-open, .db-side .db-go-text, .db-tree, .db-subnav) { display: none; }
+    :where(.db-app[data-folded]) :where(.db-nav-item) { position: relative; }
+    :where(.db-app[data-folded]) :where(.db-nav-item) > :where(.db-go) { padding-inline-end: 0.8rem; }
+    :where(.db-app[data-folded]) :where(.db-go) :where(b[data-hot]) {
+      position: absolute;
+      inset-block-start: 0.1rem;
+      inset-inline-end: 0.1rem;
+      min-inline-size: 1.1rem;
+      padding: 0 0.25rem;
+      font-size: 0.68rem;
+    }
+    :where(.db-app[data-folded]) :where(.db-fold) :where(.db-icon) { rotate: 180deg; }
+    :where(.db-app[data-folded]) :where(.db-tip) {
+      display: block;
+      position: absolute;
+      inset: 1.25rem auto auto calc(100% + 0.6rem);
+      translate: -0.3rem -50%;
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.6rem;
+      background: var(--ui-color-text);
+      color: var(--ui-color-bg-elevated);
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s, translate 0.2s var(--db-ease);
+    }
+    :where(.db-app[data-folded]) :where(.db-nav-item:is(:hover, :has(:focus-visible))) > :where(.db-tip) {
+      translate: 0 -50%;
+      opacity: 1;
+    }
+  }
+  /* Ventanas bajas: el menú se desplaza en vez de cortarse */
+  @media (width > 48rem) and (height < 40rem) {
+    :where(.db-app:not([data-folded])) > :where(.db-side) > :where(nav) {
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  /* ==================================================== Contenido */
+  :where(.db-two) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 2.25rem;
+    align-content: start;
+  }
+  :where(.db-stack) {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    min-inline-size: 0;
+  }
+  @container view (min-width: 50rem) {
+    :where(.db-two) { grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); }
+    :where(.db-block[data-wide]) { grid-column: 1 / -1; }
+  }
+  :where(.db-block) { min-inline-size: 0; }
+  :where(.db-block-head) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.2rem;
+    margin-block-end: 0.35rem;
+  }
+  :where(.db-block-title) {
+    margin: 0 auto 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  :where(.db-block-title) > :where(button) {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 2.2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :where(.db-block-title) :where(.db-icon) {
+    inline-size: 1rem;
+    color: var(--ui-color-text-muted);
+    rotate: 90deg;
+    transition: rotate 0.25s var(--db-ease), opacity 0.15s;
+  }
+  :where(.db-block[data-closed]) :where(.db-block-title) :where(.db-icon) { rotate: 0deg; }
+  @media (hover: hover) {
+    :where(.db-block:not([data-closed], :hover, :focus-within)) :where(.db-block-title) :where(.db-icon) { opacity: 0; }
+  }
+  :where(.db-fit) {
+    display: grid;
+    grid-template: 1fr / minmax(0, 1fr);
+  }
+  :where(.db-fit) > :where(div) {
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 0.75rem;
+  }
+  :where(.db-block[data-closed]) > :where(.db-fit) { grid-template-rows: 0fr; }
+  :where(.db-block[data-closed]) > :where(.db-fit) > :where(div) { overflow: hidden; }
+
+  :where(.db-box) {
+    border-radius: 1.1rem;
+    background: var(--ui-color-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-color-border);
+  }
+  :where(.db-nothing) {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    color: var(--ui-color-text-muted);
+    text-align: center;
+  }
+  :where(.db-link) {
+    min-block-size: 2.2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  :where(.db-link)::after { content: " →"; }
+  :where(.db-link:hover, :hover > .db-link) { color: var(--ui-color-primary); }
+  :where(.db-soft-button) {
+    min-block-size: 2.5rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: var(--db-hover);
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  :where(.db-soft-button):hover { background: var(--ui-color-primary-soft); }
+  :where(.db-center) { justify-self: center; }
+  /* El botón del nombre cubre toda la fila: se puede tocar en cualquier parte. */
+  :where(.db-cover) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 550;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :where(.db-cover)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+  }
+  :where(.db) :where(.db-cover):focus-visible { outline: none; }
+  :where(.db-cover):focus-visible::after { outline: 2px solid var(--ui-color-primary); }
+
+  /* Botones pegados */
+  :where(.db-seg) {
+    display: flex;
+    gap: 2px;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    padding: 0.25rem;
+    border-radius: 1rem;
+    background: var(--db-hover);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :where(.db-seg) > :where(button) {
+    flex: none;
+    min-block-size: 2.3rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  :where(.db-seg) > :where(button):hover { color: var(--ui-color-text); }
+  :where(.db-seg) > :where(button):focus-visible { outline-offset: -2px; }
+  :where(.db-seg) > :where([aria-pressed="true"]) {
+    background: var(--ui-color-bg-elevated);
+    color: var(--ui-color-text);
+    font-weight: 550;
+    box-shadow: var(--ui-shadow-md);
+  }
+  :where(.db-seg) :where(small) {
+    margin-inline-start: 0.35rem;
+    color: var(--ui-color-text-muted);
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+  :where(.db-seg[data-size="sm"]) {
+    padding: 0.2rem;
+    border-radius: 0.85rem;
+  }
+  :where(.db-seg[data-size="sm"]) > :where(button) {
+    min-block-size: 1.95rem;
+    padding-inline: 0.8rem;
+    border-radius: 0.68rem;
+    font-size: 0.9rem;
+  }
+
+  /* Dinero y su curva */
+  :where(.db-big) {
+    margin: 0;
+    font-size: clamp(3rem, 9cqi, 4.75rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  :where(.db-big-symbol) {
+    margin-inline-end: 0.18em;
+    color: var(--ui-color-text-muted);
+    font-size: 0.42em;
+    font-weight: 500;
+    vertical-align: 0.62em;
+  }
+  :where(.db-lead) {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    align-items: end;
+  }
+  @container view (min-width: 34rem) {
+    :where(.db-lead) { grid-template-columns: auto minmax(0, 1fr); }
+  }
+  :where(.db-versus) {
+    margin: 0.7rem 0 0;
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-versus) > :where(strong) {
+    color: var(--ui-color-primary);
+    font-weight: 550;
+  }
+  :where(.db-versus[data-direction="down"]) > :where(strong) { color: var(--ui-color-warning); }
+  :where(.db-facts) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1.75rem;
+    margin: 0;
+  }
+  :where(.db-facts) > :where(div) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding-block: 0.35rem;
+    border-block-end: 1px solid var(--ui-color-border);
+  }
+  :where(.db-facts) :where(dt) {
+    color: var(--ui-color-text-muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  :where(.db-facts) :where(dd) {
+    margin: 0;
+    font-weight: 550;
+  }
+  :where(.db-curve) {
+    --_foot: 1.75rem;
+    position: relative;
+    block-size: 12rem;
+    margin-block-start: 1rem;
+  }
+  @container view (min-width: 50rem) {
+    :where(.db-curve) { block-size: 16.5rem; }
+  }
+  :where(.db-curve) > :where(svg) {
+    position: absolute;
+    inset: 0 0 var(--_foot);
+    inline-size: 100%;
+    block-size: calc(100% - var(--_foot));
+    overflow: visible;
+  }
+  :where(.db-curve-line) {
+    fill: none;
+    stroke: var(--ui-color-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  :where(.db-curve-from) { stop-color: var(--ui-color-primary); stop-opacity: 0.32; }
+  :where(.db-curve-to) { stop-color: var(--ui-color-primary); stop-opacity: 0; }
+  :where(.db-curve) > :where(ol) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--db-points, 1), 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.db-curve) :where(li) {
+    --_y: calc((100% - var(--_foot)) * var(--db-y, 1));
+    position: relative;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    color: var(--ui-color-text-muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  :where(.db-curve) :where(li)::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto var(--_foot) 50%;
+    inline-size: 1px;
+    background: linear-gradient(transparent, var(--ui-color-primary));
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  :where(.db-curve) :where(li)::after {
+    content: "";
+    position: absolute;
+    inset: var(--_y) auto auto 50%;
+    box-sizing: border-box;
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    translate: -50% -50%;
+    border: 3px solid var(--ui-color-bg-elevated);
+    border-radius: 50%;
+    background: var(--ui-color-primary);
+    box-shadow: 0 0 0 1px var(--ui-color-primary);
+    scale: 0;
+    transition: scale 0.2s var(--db-ease);
+  }
+  :where(.db-curve) :where(li) > :where(span) {
+    position: absolute;
+    inset: var(--_y) auto auto 50%;
+    z-index: 1;
+    translate: -50% calc(-100% - 0.8rem);
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.6rem;
+    background: var(--ui-color-text);
+    color: var(--ui-color-bg-elevated);
+    font-weight: 550;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, translate 0.2s var(--db-ease);
+  }
+  :where(.db-curve) :where(li:is(:hover, :last-child)) { color: var(--ui-color-text); }
+  :where(.db-curve) :where(li:last-child) { font-weight: 600; }
+  :where(.db-curve) :where(li:is(:hover, :last-child))::after { scale: 1; }
+  :where(.db-curve) :where(li:hover)::before { opacity: 1; }
+  :where(.db-curve) :where(li:hover) > :where(span) {
+    translate: -50% calc(-100% - 1rem);
+    opacity: 1;
+  }
+
+  /* Aviso de poco stock */
+  :where(.db-alert) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    margin-block-start: 1rem;
+    padding: 0.7rem 0.7rem 0.7rem 1rem;
+    border-radius: 1rem;
+    background: light-dark(rgb(217 138 28 / 0.14), rgb(246 190 91 / 0.12));
+  }
+  :where(.db-alert) > :where(p) {
+    flex: 1 1 15rem;
+    margin: 0;
+    line-height: 1.4;
+  }
+  :where(.db-alert) > :where(.db-icon) { color: var(--ui-color-warning); }
+  :where(.db-alert, .db-selling, .db-rank, .db-waits) :where(strong) { font-weight: 550; }
+
+  /* Personas y pedidos */
+  :where(.db-avatar) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 0.85rem;
+    background: light-dark(#c9e6df, #1d4a43);
+    color: light-dark(#0a4c43, #a8ecd9);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  :where(.db-avatar[data-tone="1"]) { background: light-dark(#cbe0ea, #1f4354); color: light-dark(#1b4659, #b5dcee); }
+  :where(.db-avatar[data-tone="2"]) { background: light-dark(#dfe5cf, #3a4424); color: light-dark(#46521f, #dbe6b4); }
+  :where(.db-orders, .db-waits, .db-people, .db-day, .db-selling, .db-rank, .db-route-steps, .db-products, .db-steps, .db-lines, .db-sum ul, .db-hits) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.db-orders, .db-waits, .db-day, .db-selling, .db-who) :where(p) {
+    min-inline-size: 0;
+    margin: 0;
+    line-height: 1.35;
+  }
+  :where(.db-orders, .db-waits, .db-day, .db-selling) :where(small) {
+    display: block;
+    color: var(--ui-color-text-muted);
+    font-size: 0.86rem;
+  }
+  :where(.db-order-money, .db-selling-money) {
+    font-weight: 550;
+    text-align: end;
+    white-space: nowrap;
+  }
+  :where(.db-tag) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+  :where(.db-tag)::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--_step);
+  }
+
+  :where(.db-orders) { margin-inline: -0.75rem; }
+  :where(.db-order) {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(8rem, 1.3fr) minmax(0, 1fr) minmax(7.5rem, 0.8fr) 10.5rem minmax(5rem, auto);
+    gap: 0.9rem;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    border-radius: 1rem;
+    transition: background-color 0.15s, box-shadow 0.2s;
+  }
+  :where(.db-order):hover { background: var(--db-hover); }
+  :where(.db-order[data-selected]),
+  :where(.db-order[data-selected]):hover {
+    background: var(--ui-color-primary-soft);
+    box-shadow: inset 0 1px 0 var(--db-shine);
+  }
+  :where(.db-order-what) { color: var(--ui-color-text-muted); }
+  :where(.db-order-quick) { text-align: end; }
+  :where(.db-order-quick) > :where(button) {
+    position: relative;
+    min-block-size: 2.1rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: var(--ui-color-bg-elevated);
+    color: inherit;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: var(--ui-shadow-md);
+    cursor: pointer;
+    opacity: 0;
+    translate: 0.5rem 0;
+    transition: opacity 0.15s, translate 0.25s var(--db-ease), background-color 0.15s;
+  }
+  :where(.db-order-quick) > :where(button):hover {
+    background: var(--ui-color-primary);
+    color: var(--ui-color-primary-contrast);
+  }
+  :where(.db-order:is(:hover, :focus-within, [data-selected])) :where(.db-order-quick) > :where(button) {
+    opacity: 1;
+    translate: 0;
+  }
+  @container view (max-width: 48rem) {
+    :where(.db-order) { grid-template-columns: auto minmax(0, 1.3fr) minmax(7.5rem, 0.8fr) auto; }
+    :where(.db-order-what, .db-order-quick) { display: none; }
+  }
+  @container view (max-width: 30rem) {
+    :where(.db-order) { grid-template-columns: auto minmax(0, 1fr) auto; }
+    :where(.db-order) > :where(.db-tag) {
+      grid-area: 2 / 2;
+      margin-block-start: -0.75rem;
+      font-size: 0.86rem;
+    }
+    :where(.db-order) > :where(.db-order-money) { grid-area: 1 / 3; }
+  }
+
+  :where(.db-waits) { padding: 0.35rem; }
+  :where(.db-waits) > :where(li) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.1rem 0.8rem;
+    align-items: center;
+    padding: 0.8rem 0.9rem;
+    border-radius: 1rem;
+    transition: background-color 0.15s;
+  }
+  :where(.db-waits) > :where(li):hover { background: var(--db-hover); }
+  :where(.db-waits) :where(.db-actions) {
+    grid-column: 2 / -1;
+    margin-block-start: 0.55rem;
+  }
+  :where(.db-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Pedidos en curso: una barra repartida según el dinero de cada paso */
+  :where(.db-pipe) {
+    display: flex;
+    gap: 4px;
+    block-size: 0.85rem;
+  }
+  :where(.db-pipe) > :where(i) {
+    flex: var(--db-share, 1) 1 0;
+    min-inline-size: 0.4rem;
+    border-radius: 9px;
+    background: var(--_step);
+    transition: flex-grow 0.6s var(--db-ease), opacity 0.2s;
+  }
+  :where(.db-route-steps) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0.6rem -0.75rem 0;
+  }
+  @container view (min-width: 40rem) {
+    :where(.db-route-steps) { grid-template-columns: repeat(4, 1fr); }
+  }
+  :where(.db-route-steps) :where(button) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 0.55rem;
+    inline-size: 100%;
+    padding: 0.7rem 0.75rem;
+    border: 0;
+    border-radius: 0.9rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  :where(.db-route-steps) :where(button):hover { background: var(--db-hover); }
+  :where(.db-route-steps) :where(strong) {
+    grid-column: 2;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.3;
+  }
+  :where(.db-route-steps) :where(small) {
+    grid-column: 2;
+    color: var(--ui-color-text-muted);
+    font-size: 0.9rem;
+  }
+  /* Al pasar por un paso, su parte de la barra queda encendida y las otras se apagan. */
+  :where(.db-route:has(button:hover)) :where(.db-pipe i) { opacity: 0.28; }
+  :where(.db-route:has([data-step="payment"] button:hover)) :where(.db-pipe [data-step="payment"]),
+  :where(.db-route:has([data-step="preparing"] button:hover)) :where(.db-pipe [data-step="preparing"]),
+  :where(.db-route:has([data-step="shipping"] button:hover)) :where(.db-pipe [data-step="shipping"]),
+  :where(.db-route:has([data-step="delivered"] button:hover)) :where(.db-pipe [data-step="delivered"]) { opacity: 1; }
+
+  /* Lo que se vende */
+  :where(.db-selling) { margin-inline: -0.75rem; }
+  :where(.db-selling) > :where(li) {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1.2fr) 6.5rem minmax(5.5rem, auto) minmax(7.5rem, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 0.7rem 0.75rem;
+    border-radius: 1rem;
+    transition: background-color 0.15s;
+  }
+  :where(.db-selling) > :where(li):hover { background: var(--db-hover); }
+  :where(.db-selling) :where(.db-tag) { justify-self: end; }
+  :where(.db-spark) {
+    display: flex;
+    align-items: end;
+    gap: 3px;
+    block-size: 2rem;
+  }
+  :where(.db-spark) > :where(i) {
+    flex: 1;
+    min-block-size: 3px;
+    block-size: calc(var(--db-value, 0) * 100%);
+    border-radius: 3px;
+    background: var(--db-step-preparing);
+    transition: background-color 0.15s;
+  }
+  :where(.db-spark > i:last-child, .db-selling > li:hover .db-spark > i) { background: var(--ui-color-primary); }
+  @container view (max-width: 34rem) {
+    :where(.db-selling) > :where(li) { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+    :where(.db-selling-money) { display: none; }
+    :where(.db-selling) :where(.db-tag) {
+      grid-column: 1 / -1;
+      justify-self: start;
+      margin-block-start: -0.7rem;
+      font-size: 0.9rem;
+    }
+  }
+  :where(.db-rank) > :where(li) { padding-block: 0.7rem; }
+  :where(.db-rank) :where(div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 0.45rem;
+  }
+  :where(.db-meter) {
+    display: block;
+    block-size: 0.4rem;
+    border-radius: 9px;
+    background: var(--ui-color-border);
+    overflow: hidden;
+  }
+  :where(.db-meter) > :where(i) {
+    display: block;
+    block-size: 100%;
+    inline-size: calc(var(--db-value, 0) * 100%);
+    border-radius: 9px;
+    background: var(--ui-color-primary);
+    transform-origin: left;
+  }
+  :where(.db-meter[data-warn]) > :where(i) { background: var(--db-step-payment); }
+
+  /* Productos */
+  :where(.db-products) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+  :where(.db-product) {
+    position: relative;
+    padding: 1.15rem;
+    transition: translate 0.3s var(--db-ease), box-shadow 0.3s;
+  }
+  :where(.db-product):hover {
+    translate: 0 -3px;
+    box-shadow: inset 0 0 0 1px var(--db-shine), var(--ui-shadow-md);
+  }
+  :where(.db-product) :where(h2) {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  :where(.db-product) :where(.db-big) {
+    margin-block: 1.6rem 0.9rem;
+    font-size: 2.1rem;
+  }
+  :where(.db-product-foot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.4rem 0 0;
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-product-foot) > :where([data-warn]) {
+    color: var(--ui-color-warning);
+    font-weight: 550;
+  }
+  :where(.db-product-foot) > :where(.db-link) { line-height: 2.2rem; }
+
+  /* ======================================================= Detalle */
+  :where(.db-order-detail) { container: view / inline-size; }
+  :where(.db-dock) :where(.db-order-detail) { padding: 0.6rem 1.4rem 1.4rem; }
+  :where(.db-who) {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  :where(.db-who) :where(.db-avatar) {
+    inline-size: 3.1rem;
+    block-size: 3.1rem;
+    border-radius: 1.1rem;
+    font-size: 1rem;
+  }
+  :where(.db-who) :where(strong) {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  :where(.db-who) :where(p > span) { color: var(--ui-color-text-muted); }
+  :where(.db-sum) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block: 1.25rem 1.4rem;
+    padding: 1rem 1.1rem;
+  }
+  :where(.db-sum) :where(.db-big) {
+    margin-inline-start: auto;
+    font-size: 1.9rem;
+  }
+  :where(.db-order-note) {
+    margin: 0 0 1.4rem;
+    color: var(--ui-color-text-muted);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  :where(.db-steps) > :where(li) {
+    position: relative;
+    padding: 0 0 1.15rem 1.9rem;
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-steps) > :where(li)::before {
+    content: "";
+    position: absolute;
+    inset: 0.2rem auto auto 0;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    border-radius: 50%;
+    background: var(--ui-color-border);
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+  :where(.db-steps) > :where(li:not(:last-child))::after {
+    content: "";
+    position: absolute;
+    inset: 1.55rem auto 0.05rem 0.5rem;
+    inline-size: 2px;
+    border-radius: 2px;
+    background: var(--ui-color-border);
+  }
+  :where(.db-steps) > :where([data-state]) { color: var(--ui-color-text); }
+  :where(.db-steps) > :where([data-state])::before { background: var(--ui-color-primary); }
+  :where(.db-steps) > :where([data-state="done"]:not(:last-child))::after { background: var(--ui-color-primary); }
+  :where(.db-steps) > :where([data-state="now"]) { font-weight: 600; }
+  :where(.db-steps) > :where([data-state="now"])::before {
+    box-shadow: inset 0 0 0 0.28rem var(--ui-color-primary-soft), 0 0 0 0.25rem var(--ui-color-primary-soft);
+  }
+  :where(.db-quiet-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    margin-block-start: 0.9rem;
+  }
+  :where(.db-quiet-actions) > :where(button) {
+    min-block-size: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  :where(.db-quiet-actions) > :where(button):hover { color: var(--ui-color-primary); }
+  :where(.db-quiet-actions) > :where([data-kind="danger"]):hover { color: var(--ui-color-danger); }
+
+  /* ====================================================== Ventanas */
+  :where(.db-order-dialog) { position: relative; }
+  :where(.db-order-dialog):modal { position: fixed; }
+  :where(.db-dialog-close) {
+    position: absolute;
+    inset: 0.9rem 0.9rem auto auto;
+  }
+  :where(.db-lines) {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+  :where(.db-lines) > :where(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem auto;
+    gap: var(--ui-space-2);
+    align-items: end;
+  }
+  :where(.db-form-total) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+  }
+  :where(.db-form-total) > :where(strong) {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  /* Buscador rápido */
+  :where(.db-command-field) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.4rem 1.25rem;
+    border-block-end: 1px solid var(--ui-color-border);
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-command-field) > :where(input) {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 3.2rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: 1.1rem;
+  }
+  :where(.db-command-field) > :where(input)::placeholder { color: var(--ui-color-text-muted); }
+  :where(.db-hits) {
+    max-block-size: 22rem;
+    padding: 0.5rem;
+    overflow: auto;
+  }
+  :where(.db-hits) > :where(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.85rem;
+    cursor: pointer;
+  }
+  :where(.db-hits) > :where([aria-selected="true"]) { background: var(--ui-color-primary-soft); }
+  :where(.db-hits) :where(small) {
+    margin-inline-start: auto;
+    color: var(--ui-color-text-muted);
+    text-align: end;
+  }
+  :where(.db-hit-icon) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2rem;
+    color: var(--ui-color-text-muted);
+  }
+  :where(.db-hit-icon) :where(.db-avatar) {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  /* ======================================================= Celular */
+  @media (width <= 48rem) {
+    :where(.db) {
+      --db-bar-space: calc(5rem + env(safe-area-inset-bottom, 0px));
+      --ui-toast-offset: 5rem;
+    }
+    :where(.db-phone-only) { display: grid; }
+    :where(.db-app) {
+      display: block;
+      block-size: auto;
+      padding: 0;
+      overflow: visible;
+    }
+    :where(.db-status, .db-split, .db-dock, .db-logo, .db-find, .db-foot, .db-tree, .db-subnav) { display: none; }
+    :where(.db-main) {
+      display: block;
+      border-radius: 0;
+      background: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    :where(.db-top) {
+      padding: calc(1.1rem + env(safe-area-inset-top, 0px)) 1.1rem 0.7rem;
+    }
+    :where(.db-body) {
+      overflow: visible;
+      padding-block-end: var(--db-bar-space);
+    }
+    :where(.db-view) { padding: 0.25rem 1.1rem 1rem; }
+    :where(.db-two, .db-stack) { row-gap: 1.75rem; }
+    :where(.db-icon-button) {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+    :where(.db-add) { inline-size: 2.75rem; }
+    :where(.db-add) :where(.db-icon) { display: block; }
+    :where(.db-add) :where(.db-icon + span) { display: none; }
+    :where(.db-curve) { block-size: 11.5rem; }
+    :where(.db-link, .db-soft-button, .db-block-title > button, .db-seg > button) { min-block-size: 2.75rem; }
+    :where(.db-seg[data-size="sm"]) > :where(button) { min-block-size: 2.4rem; }
+    :where(.db-command-field) > :where(kbd) { display: none; }
+
+    /* Menú flotante, a mano del pulgar */
+    :where(.db-side) {
+      position: fixed;
+      inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      z-index: var(--ui-z-sticky);
+      display: block;
+      padding: 0.35rem;
+      border-radius: 1.5rem;
+      background: color-mix(in srgb, var(--ui-color-bg-elevated) 72%, transparent);
+      backdrop-filter: var(--db-glass);
+      box-shadow: inset 0 0 0 1px var(--db-shine), var(--ui-shadow-md);
+    }
+    :where(.db-nav) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    :where(.db-nav) :where(.db-go) {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.15rem;
+      min-block-size: 3.2rem;
+      padding: 0;
+      border-radius: 1.2rem;
+      font-size: 0.72rem;
+    }
+    :where(.db-nav-item:has(> .db-tree)) > :where(.db-go) { padding-inline-end: 0; }
+    :where(.db-nav) :where(.db-go) :where(b[data-hot]) {
+      position: absolute;
+      inset-block-start: 0.15rem;
+      inset-inline-end: 18%;
+      min-inline-size: 1.1rem;
+      padding: 0 0.25rem;
+      font-size: 0.68rem;
+    }
+    :where(.db-marker) { border-radius: 1.2rem; }
+  }
+
+  /* =================================================== Movimiento */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.db-app) { transition: grid-template-columns 0.4s var(--db-ease); }
+    :where(.db-app[data-dragging]) { transition: none; }
+    :where(.db-dock) { transition: visibility 0.4s, opacity 0.3s; }
+    :where(.db-fit) { transition: grid-template-rows 0.3s var(--db-ease); }
+    :where(.db-marker) { transition: translate 0.4s var(--db-ease), inline-size 0.4s var(--db-ease), block-size 0.2s; }
+    :where(.db-go) :where(.db-icon) { transition: translate 0.25s var(--db-ease); }
+    :where(.db-go:hover) :where(.db-icon) { translate: 0 -1px; }
+    :where(.db-curve) > :where(svg) { animation: db-trace 1s var(--db-ease); }
+    :where(.db-meter) > :where(i) { transition: scale 0.7s var(--db-ease); }
+    @starting-style {
+      :where(.db-meter) > :where(i) { scale: 0 1; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.db-product):hover { translate: 0; }
+  }
+  @keyframes db-trace {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to { clip-path: inset(-10% -5% -10% 0); }
+  }
+}
+
+/* ============================ Botones, campos y ventanas, al estilo del panel */
+@layer overrides {
+  .db .ui-button { font-size: inherit; font-weight: 500; letter-spacing: inherit; min-block-size: 2.5rem; padding-block: 0.3rem; padding-inline: 1.1rem; }
+  .db .ui-button[data-size="sm"] { min-block-size: 2.25rem; padding-inline: 0.95rem; font-size: 0.92em; }
+  .db .ui-button[data-variant="secondary"],
+  .db .ui-button[data-variant="outline"] { --_button-bg: var(--db-hover); --_button-fg: inherit; --_button-border-color: transparent; --_button-shadow: none; }
+  .db .ui-button:active:not(:disabled) { scale: 0.96; }
+  .db .db-top .db-add { white-space: nowrap; }
+  .db .ui-dialog {
+    border: 0;
+    border-radius: 1.4rem;
+    background: color-mix(in srgb, var(--ui-color-bg-elevated) 92%, transparent);
+    backdrop-filter: var(--db-glass);
+    box-shadow: inset 0 0 0 1px var(--db-shine), var(--ui-shadow-lg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-color-border) transparent;
+  }
+  .db .ui-dialog textarea { min-block-size: 4.25rem; }
+  .db .ui-dialog::backdrop { background: light-dark(rgb(12 40 46 / 0.28), rgb(2 8 10 / 0.55)); }
+  .db .db-command { padding: 0; gap: 0; overflow: hidden; }
+  @media (width <= 48rem) {
+    .db .ui-button,
+    .db .ui-button[data-size="sm"] { min-block-size: 2.75rem; }
+    .db .ui-button.db-add { padding-inline: 0; }
+  }
+  @media (width >= 40rem) {
+    .db .db-command:modal { margin-block-start: 12vh; }
+  }
+  @media (width < 40rem) {
+    .db .ui-dialog:modal { border-end-start-radius: 0; border-end-end-radius: 0; }
+    /* El buscador va arriba, para que el teclado del celular no lo tape. */
+    .db .db-command:modal { margin: 0.75rem auto auto; inline-size: calc(100% - 1.5rem); border-radius: 1.4rem; padding-block-end: 0; }
+  }
+}
+
+/* ================================================ Cambios de pantalla
+ * El marco se queda quieto y solo se mueve lo que cambia. Todo depende de `data-db-change`,
+ * que solo existe mientras dura un cambio del panel: el resto del sitio no se entera. */
+:root[data-db-change] {
+  view-transition-name: none;
+}
+:root[data-db-change="mode"] {
+  view-transition-name: root;
+}
+:root:is([data-db-change="screen"], [data-db-change="update"]) {
+  .db-body { view-transition-name: db-body; }
+  .db-top { view-transition-name: db-top; }
+  .db-seg > [aria-pressed="true"] { view-transition-name: db-filter; view-transition-class: db-lift; }
+  .db-block .db-seg > [aria-pressed="true"] { view-transition-name: db-period; }
+}
+:root[data-db-change="screen"] .db-seg > [aria-pressed="true"] {
+  view-transition-name: none;
+}
+/* Al cambiar de claro a oscuro, los colores no se mezclan a medio camino. */
+:root[data-db-change="mode"] .db :is(*, ::before, ::after) {
+  transition: none !important;
+}
+@media (width <= 48rem) {
+  :root:is([data-db-change="screen"], [data-db-change="update"]) .db-side { view-transition-name: db-menu; }
+}
+:root[data-db-change]::view-transition { pointer-events: none; }
+:root[data-db-change]::view-transition-group(*) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+:root[data-db-change]::view-transition-old(*) { animation-duration: 0.14s; }
+:root[data-db-change]::view-transition-new(*) {
+  animation-duration: 0.3s;
+  animation-delay: 0.06s;
+  animation-fill-mode: both;
+}
+:root[data-db-change]::view-transition-old(.db-lift),
+:root[data-db-change]::view-transition-new(.db-lift) {
+  block-size: 100%;
+  mix-blend-mode: normal;
+}
+:root[data-db-change]::view-transition-group(db-menu),
+:root[data-db-change]::view-transition-group(db-top) { z-index: 1; }
+:root[data-db-change]::view-transition-old(db-menu) { display: none; }
+:root[data-db-change]::view-transition-new(db-menu) { animation: none; }
+:root[data-db-change="screen"]::view-transition-new(db-body) {
+  animation: db-enter 0.4s 0.06s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+:root[data-db-change="update"]::view-transition-old(.db-lift):only-child {
+  animation: db-leave 0.25s ease-in forwards;
+}
+/* El modo claro u oscuro se abre en círculo desde el botón. */
+:root[data-db-change="mode"]::view-transition-old(root) { animation: none; }
+:root[data-db-change="mode"]::view-transition-new(root) {
+  animation: db-open 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes db-enter {
+  from { opacity: 0; translate: 0 12px; }
+}
+@keyframes db-leave {
+  to { opacity: 0; translate: 40px 0; scale: 0.96; }
+}
+@keyframes db-open {
+  from { clip-path: circle(0 at var(--db-x, 50%) var(--db-y, 0)); }
+  to { clip-path: circle(150vmax at var(--db-x, 50%) var(--db-y, 0)); }
+}
+
+/* Botón de idioma: letras en lugar de ícono */
+@layer components {
+  .db-lang { font-size: 0.75rem; font-weight: 700; }
+}

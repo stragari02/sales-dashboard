@@ -1,0 +1,78 @@
+/*
+ * Campos de formulario.
+ * Se puede ajustar: --ui-input-bg (fondo), --ui-input-border-color (borde) y --ui-input-radius (redondeo).
+ */
+@layer components {
+  :where(.ui-field) {
+    display: grid;
+    gap: var(--ui-space-2);
+  }
+  :where(.ui-field-label) {
+    font-size: var(--ui-text-sm);
+    font-weight: var(--ui-weight-medium);
+  }
+  :where(.ui-field-hint) {
+    font-size: var(--ui-text-sm);
+    color: var(--ui-color-text-muted);
+  }
+  :where(.ui-field-error) {
+    font-size: var(--ui-text-sm);
+    color: var(--ui-color-danger);
+  }
+
+  :where(.ui-input) {
+    --_input-bg: var(--ui-color-bg-elevated);
+    --_input-border-color: var(--ui-color-border);
+    --_input-pad-block: 0.65em;
+    --_input-pad-inline: 0.9em;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--_input-pad-block) var(--_input-pad-inline);
+    border: var(--ui-border-width) solid var(--ui-input-border-color, var(--_input-border-color));
+    /* Los campos de varias líneas no se redondean del todo */
+    border-radius: var(--ui-input-radius, min(var(--ui-radius-control), var(--ui-radius-lg)));
+    background-color: var(--ui-input-bg, var(--_input-bg));
+    color: var(--ui-color-text);
+    transition:
+      border-color var(--ui-duration-fast) var(--ui-ease-standard),
+      box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
+  }
+  :where(.ui-input)::placeholder {
+    color: var(--ui-color-text-muted);
+    opacity: 1;
+  }
+  :where(.ui-input:focus-visible) {
+    --_input-border-color: var(--ui-color-primary);
+    outline-offset: 1px;
+  }
+  :where(.ui-input[aria-invalid="true"]) {
+    --_input-border-color: var(--ui-color-danger);
+  }
+  :where(.ui-input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  :where(.ui-input[data-variant="filled"]) {
+    --_input-bg: var(--ui-color-surface);
+    --_input-border-color: transparent;
+  }
+  :where(.ui-input[data-variant="glass"]) {
+    --_input-bg: var(--ui-color-surface);
+    backdrop-filter: blur(var(--ui-glass-blur));
+  }
+  :where(.ui-input[data-size="sm"]) {
+    --_input-pad-block: 0.45em;
+    font-size: var(--ui-text-sm);
+  }
+  :where(.ui-input[data-size="lg"]) {
+    --_input-pad-block: 0.85em;
+    font-size: var(--ui-text-lg);
+  }
+
+  :where(textarea.ui-input) {
+    min-block-size: 7.5rem;
+    resize: vertical;
+    field-sizing: content; /* crece con el texto, donde el navegador lo permite */
+  }
+}

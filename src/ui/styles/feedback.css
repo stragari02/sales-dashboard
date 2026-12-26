@@ -1,0 +1,230 @@
+/*
+ * Avisos (toast), ventanas de confirmación (dialog) y formas de carga (skeleton).
+ * Se pueden ajustar: --ui-toast-bg, --ui-toast-fg, --ui-dialog-width y --ui-skeleton-tone.
+ */
+@layer components {
+  /* ----------------------------------------------------------- Avisos */
+  :where(.ui-toasts) {
+    position: fixed;
+    inset: auto 0 0 0;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: var(--ui-space-3);
+    /* Encima del menú inferior del celular. */
+    padding-block-end: calc(var(--ui-space-3) + var(--ui-toast-offset, 0px) + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  :where(.ui-toasts:not(:popover-open)) {
+    /* Sin soporte de popover la zona igual se ve, pero sin avisos no ocupa nada. */
+    z-index: var(--ui-z-toast);
+  }
+  :where(.ui-toast-list) {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.ui-toast) {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    inline-size: min(100%, 30rem);
+    padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4);
+    border-radius: var(--ui-radius-surface);
+    corner-shape: var(--ui-corner-shape);
+    background-color: var(--ui-toast-bg, light-dark(#1d2125, #ededef));
+    color: var(--ui-toast-fg, light-dark(#ffffff, #0a0b0d));
+    box-shadow: var(--ui-shadow-lg);
+    pointer-events: auto;
+  }
+  :where(.ui-toast[data-tone="danger"]) {
+    box-shadow: inset 4px 0 0 var(--ui-color-danger), var(--ui-shadow-lg);
+  }
+  :where(.ui-toast[data-tone="success"]) {
+    box-shadow: inset 4px 0 0 var(--ui-color-success), var(--ui-shadow-lg);
+  }
+  :where(.ui-toast-message) {
+    flex: 1;
+    margin: 0;
+    font-size: var(--ui-text-sm);
+    overflow-wrap: anywhere;
+  }
+  :where(.ui-toast-action, .ui-toast-close) {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: var(--ui-space-3);
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--ui-weight-semibold);
+    cursor: pointer;
+  }
+  :where(.ui-toast-action) {
+    color: var(--ui-toast-action, light-dark(#6ee7c8, #0f7d6f));
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :where(.ui-toast-close) {
+    padding-inline: 0;
+    font-size: 1.25rem;
+    opacity: 0.75;
+  }
+  :where(.ui-toast-action, .ui-toast-close):hover {
+    background-color: color-mix(in oklab, currentColor 12%, transparent);
+  }
+  :where(.ui-toast-action, .ui-toast-close):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.ui-toast) {
+      animation: ui-toast-in var(--ui-duration-base, 200ms) var(--ui-ease-standard, ease-out);
+    }
+  }
+  @keyframes ui-toast-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* --------------------------------------------- Ventana de confirmación */
+  :where(.ui-dialog) {
+    box-sizing: border-box;
+    inline-size: min(100% - 2 * var(--ui-space-3), var(--ui-dialog-width, 26rem));
+    max-block-size: min(100dvh - 2 * var(--ui-space-3), 40rem);
+    padding: var(--ui-space-5);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-surface);
+    corner-shape: var(--ui-corner-shape);
+    background-color: var(--ui-color-bg-elevated);
+    color: var(--ui-color-text);
+    box-shadow: var(--ui-shadow-lg);
+  }
+  :where(.ui-dialog[data-size="md"]) {
+    inline-size: min(100% - 2 * var(--ui-space-3), var(--ui-dialog-width, 34rem));
+  }
+  :where(.ui-dialog[open]) {
+    display: grid;
+    gap: var(--ui-space-3);
+    align-content: start;
+  }
+  /* Al desplazarse dentro de la ventana, la página de atrás no se mueve. */
+  :where(.ui-dialog):modal {
+    overscroll-behavior: contain;
+  }
+  :where(.ui-dialog)::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(9 20 40 / 0.5);
+  }
+  /* En el celular la ventana sale desde abajo, a mano del pulgar. */
+  @media (width < 40rem) {
+    :where(.ui-dialog):modal {
+      inline-size: 100%;
+      max-inline-size: 100%;
+      margin: auto 0 0;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      padding-block-end: calc(var(--ui-space-5) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  :where(.ui-dialog-title) {
+    margin: 0;
+    font-size: var(--ui-text-lg);
+    line-height: var(--ui-leading-snug);
+  }
+  :where(.ui-dialog-description) {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+  }
+  :where(.ui-dialog-actions) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--ui-space-2);
+    margin-block-start: var(--ui-space-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.ui-dialog[open]) {
+      animation: ui-dialog-in var(--ui-duration-base, 200ms) var(--ui-ease-standard, ease-out);
+    }
+  }
+  @keyframes ui-dialog-in {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  /* ----------------------------------------------------- Formas de carga */
+  :where(.ui-skeleton-group) {
+    --_skeleton-tone: var(--ui-skeleton-tone, color-mix(in oklab, var(--ui-color-text) 12%, var(--ui-color-bg)));
+    --_skeleton-highlight: color-mix(in oklab, var(--ui-color-text) 4%, var(--ui-color-bg));
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+  :where(.ui-skeleton) {
+    display: block;
+    inline-size: var(--ui-skeleton-width, 100%);
+    block-size: var(--ui-skeleton-height, 1lh);
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--_skeleton-tone, color-mix(in oklab, currentColor 12%, transparent));
+  }
+  :where(.ui-skeleton[data-shape="text"]) {
+    block-size: var(--ui-skeleton-height, 0.9em);
+    margin-block: 0.3em;
+    border-radius: var(--ui-radius-pill);
+  }
+  :where(.ui-skeleton[data-shape="block"]) {
+    block-size: var(--ui-skeleton-height, 5rem);
+    border-radius: var(--ui-radius-surface);
+  }
+  :where(.ui-skeleton[data-shape="circle"]) {
+    inline-size: var(--ui-skeleton-width, 2.5rem);
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  :where(.ui-skeleton[data-shape="pill"]) {
+    inline-size: var(--ui-skeleton-width, 6rem);
+    block-size: var(--ui-skeleton-height, 2.25rem);
+    border-radius: var(--ui-radius-pill);
+  }
+  :where(.ui-skeleton-lines) {
+    display: block;
+  }
+  /* El brillo que pasa solo se ve si la persona no pidió menos movimiento. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.ui-skeleton-group .ui-skeleton) {
+      background-image: linear-gradient(110deg, transparent 30%, var(--_skeleton-highlight) 50%, transparent 70%);
+      background-size: 200% 100%;
+      background-attachment: fixed;
+      animation: ui-skeleton-shimmer 1.6s linear infinite;
+    }
+  }
+  @keyframes ui-skeleton-shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+  @media (forced-colors: active) {
+    :where(.ui-skeleton-group) {
+      --_skeleton-tone: GrayText;
+    }
+    :where(.ui-skeleton) {
+      forced-color-adjust: none;
+    }
+  }
+}
